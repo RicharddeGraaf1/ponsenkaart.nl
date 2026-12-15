@@ -2,8 +2,9 @@
 // Kaarttools voor Ponsenkaart.nl
 //
 // 1. Achtergrondkaart: klein lagen-icoon linksboven; een klik schuift een
-//    smalle balk uit waarmee de PDOK-achtergrond van 0 tot 100% gaat. De
-//    stand wordt in localStorage onthouden.
+//    smalle balk uit waarmee de PDOK-achtergrond van 0 tot 100% gaat.
+//    Standaard 40%: de BRT-variant 'grijs' is op 100% vrij donker en drukt
+//    dan de gemeentekleuren weg. De stand wordt in localStorage onthouden.
 // 2. RD-coördinaat: linksonder het RD-coördinaat (EPSG:28992) onder de
 //    muis. Rechtsklik (lang drukken op touch) zet een speld met een kaartje
 //    en een knop Kopieer.
@@ -17,6 +18,7 @@
   'use strict';
 
   const OPSLAG_SLEUTEL = 'ponsenkaart.achtergrond';
+  const STANDAARD = 40;   // % dekking van de achtergrondkaart
 
   // Coëfficiënten [p, q, waarde]: X = 155000 + Σ R·dφ^p·dλ^q, idem Y.
   const R = [
@@ -74,9 +76,9 @@
   function leesStand() {
     try {
       const v = parseInt(localStorage.getItem(OPSLAG_SLEUTEL), 10);
-      return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 100;
+      return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : STANDAARD;
     } catch (e) {
-      return 100;
+      return STANDAARD;
     }
   }
 
@@ -94,7 +96,7 @@
     const toon = (v) => {
       schuif.value = v;
       waarde.textContent = v === 0 ? 'uit' : v + '%';
-      knop.classList.toggle('is-aangepast', v < 100);
+      knop.classList.toggle('is-aangepast', v !== STANDAARD);
       ponsMap.setBaseOpacity(v / 100);
     };
     toon(leesStand());
@@ -218,5 +220,9 @@
     setupRd(ponsMap);
   }
 
-  window.KaartTools = { init, wgs84NaarRd };
+  // Beginstand (0..1) voor de PonsMap-constructor, zodat de kaart niet
+  // eerst op volle dekking verschijnt.
+  function beginDekking() { return leesStand() / 100; }
+
+  window.KaartTools = { init, beginDekking, wgs84NaarRd };
 })();

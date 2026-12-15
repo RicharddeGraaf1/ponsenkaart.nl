@@ -29,7 +29,7 @@
   const MAX_BOUNDS = [[1.5, 49.5], [9.5, 54.5]];
 
   class PonsMap {
-    constructor(container) {
+    constructor(container, opts) {
       this.container = container;
       this.features = [];
       this.byIdMap = new Map();
@@ -42,7 +42,7 @@
       this._loaded = false;
       this._pendingFeatures = null;
       this._pendingPons = null;
-      this.baseOpacity = 1;
+      this.baseOpacity = (opts && opts.baseOpacity != null) ? opts.baseOpacity : 1;
       this.hoverSuppressed = false;   // true zolang de RD-popup open staat
 
       this._initMap();
