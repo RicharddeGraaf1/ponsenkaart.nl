@@ -927,3 +927,134 @@ a { color: inherit; text-decoration: none; }
   .kpi-countdown { font-size: 36px; }
   .brand-tag { display: none; }
 }
+
+/* ---------- Kaarttools (kaarttools.js) ---------- */
+
+/* Let op: een eigen `display` wint van de UA-regel voor [hidden]. */
+.basemap-panel[hidden],
+.rd-toast[hidden] { display: none; }
+
+/* Achtergrondkaart: klein icoon onder de weergaveknoppen, balk klapt uit */
+.map-basemap {
+  position: absolute;
+  top: 58px; left: 14px;
+  display: flex; align-items: center; gap: 8px;
+  z-index: 10;
+}
+.map-basemap > .map-overlay { position: relative; box-shadow: var(--shadow-sm); }
+.basemap-btn {
+  width: 32px; height: 32px;
+  padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink);
+  cursor: pointer;
+}
+.basemap-btn:hover,
+.basemap-btn.is-open { background: var(--bg-sunk); }
+.basemap-btn.is-aangepast { background: var(--green-soft); color: var(--green-deep); }
+.basemap-btn:focus-visible,
+.basemap-panel input:focus-visible,
+.rd-card button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.basemap-panel {
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.basemap-panel input[type=range] {
+  width: 110px; height: 16px; margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.basemap-panel output {
+  width: 32px; text-align: right;
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* RD-coördinaat linksonder */
+.rd-readout {
+  bottom: 14px; left: 14px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+.rd-label { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.rd-xy {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  color: var(--ink);
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+  min-width: 19ch;
+}
+.rd-sep { width: 1px; height: 14px; background: var(--line-strong); }
+.rd-hint { font-size: 11px; color: var(--ink-muted); }
+
+.rd-pin { width: 22px; height: 30px; cursor: default; }
+
+.rd-popup { z-index: 15; }   /* boven legenda en leaderboard (z 10) */
+.rd-popup .maplibregl-popup-content {
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(26,26,23,0.16);
+  font-family: var(--sans);
+}
+.rd-popup .maplibregl-popup-tip { display: none; }
+.rd-card { width: 220px; padding: 10px 12px 12px; }
+.rd-card-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; font-weight: 600; color: var(--ink-muted);
+}
+.rd-close {
+  width: 28px; height: 28px; margin: -6px -8px -6px 0;
+  padding: 0; border: 0; background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-muted); cursor: pointer;
+  border-radius: 4px;
+}
+.rd-close:hover { color: var(--ink); background: var(--bg-sunk); }
+.rd-card-value {
+  margin: 4px 0 2px;
+  font-family: var(--mono); font-size: 16px; font-weight: 600;
+  color: var(--ink-strong);
+  user-select: all;
+  font-variant-numeric: tabular-nums;
+}
+.rd-card-sub { font-size: 11px; color: var(--ink-muted); margin-bottom: 10px; }
+.rd-copy {
+  width: 100%; height: 34px;
+  border: 0; border-radius: 4px;
+  background: var(--ink-strong); color: #fff;
+  font: 600 13px var(--sans);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer;
+}
+.rd-copy:hover { background: #2a2a26; }
+.rd-copy.is-gekopieerd { background: var(--green); }
+
+.rd-toast {
+  position: absolute;
+  left: 50%; bottom: 60px;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--ink-strong); color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  max-width: calc(100% - 28px);
+  overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
+}
+.rd-toast.error { background: var(--red); white-space: normal; }
+
+@media (hover: none) {
+  .rd-readout { padding: 6px 10px; }
+}
+@media (max-width: 640px) {
+  .rd-hint, .rd-sep { display: none; }
+}

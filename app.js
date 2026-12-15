@@ -152,8 +152,11 @@
   // ============ Map ============
   async function setupMap() {
     const container = document.getElementById('map');
-    const m = new PonsMap(container);
+    const m = new PonsMap(container, {
+      baseOpacity: window.KaartTools ? KaartTools.beginDekking() : 1
+    });
     state.map = m;
+    if (window.KaartTools) KaartTools.init(m);
     m.setStyleFn(styleFn);
     m.setFeatures(state.features);
 

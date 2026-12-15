@@ -14,12 +14,19 @@
 (function () {
   'use strict';
 
-  // PDOK BRT-Achtergrondkaart (Kadaster, gratis WMTS). Variant 'grijs'
-  // houdt de basemap rustig zodat de choropleth visueel kan domineren.
-  // Andere varianten beschikbaar: standaard, pastel, water.
+  // PDOK BRT-Achtergrondkaart (Kadaster, gratis WMTS), variant 'standaard'
+  // (in kleur). Hoe sterk hij doorkomt regelt de achtergrondschuif in
+  // kaarttools.js. Andere varianten: grijs, pastel, water.
   const PDOK_TILES = [
-    'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png'
+    'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png'
   ];
+
+  // Dekking van de gemeentevlakken bij achtergrond = 0. Naarmate de
+  // achtergrond sterker wordt, dimmen de vlakken mee (zie _fillOpacity), anders
+  // dekt een vlak van 55-85% de kaart toch grotendeels af.
+  const FILL_BASE = 0.55;
+  const FILL_ACTIVE = 0.85;   // hover/geselecteerd
+  const FILL_DIM = 0.6;       // bij achtergrond 100% blijft 40% van de dekking over
 
   const ATTRIBUTION =
     'Kaartgegevens © <a href="https://www.pdok.nl/" target="_blank" rel="noopener">Kadaster / PDOK</a>';
@@ -29,7 +36,7 @@
   const MAX_BOUNDS = [[1.5, 49.5], [9.5, 54.5]];
 
   class PonsMap {
-    constructor(container) {
+    constructor(container, opts) {
       this.container = container;
       this.features = [];
       this.byIdMap = new Map();
@@ -42,6 +49,8 @@
       this._loaded = false;
       this._pendingFeatures = null;
       this._pendingPons = null;
+      this.baseOpacity = (opts && opts.baseOpacity != null) ? opts.baseOpacity : 1;
+      this.hoverSuppressed = false;   // true zolang de RD-popup open staat
 
       this._initMap();
     }
@@ -59,7 +68,10 @@
               attribution: ATTRIBUTION
             }
           },
-          layers: [{ id: 'pdok-brt-base', type: 'raster', source: 'pdok-brt' }]
+          layers: [{
+            id: 'pdok-brt-base', type: 'raster', source: 'pdok-brt',
+            paint: { 'raster-opacity': this.baseOpacity }
+          }]
         },
         bounds: NL_BOUNDS,
         fitBoundsOptions: { padding: 20 },
@@ -74,6 +86,7 @@
 
     _onLoad() {
       this._loaded = true;
+      this.setBaseOpacity(this.baseOpacity);
 
       this.map.addSource('gemeenten', {
         type: 'geojson',
@@ -92,11 +105,7 @@
         type: 'fill',
         paint: {
           'fill-color': ['coalesce', ['get', '_fillColor'], '#B8B2A8'],
-          'fill-opacity': ['case',
-            ['boolean', ['feature-state', 'selected'], false], 0.85,
-            ['boolean', ['feature-state', 'hover'], false], 0.85,
-            0.55
-          ]
+          'fill-opacity': this._fillOpacity()
         }
       });
 
@@ -157,7 +166,7 @@
           this.hoverId = id;
           this.map.setFeatureState({ source: 'gemeenten', id }, { hover: true });
         }
-        if (this.handlers.hover) {
+        if (this.handlers.hover && !this.hoverSuppressed) {
           const feature = this.byIdMap.get(id);
           if (feature) this.handlers.hover(feature, e.originalEvent);
         }
@@ -178,6 +187,42 @@
         const name = e.features[0].properties.name;
         if (this.handlers.click) this.handlers.click(name, e.originalEvent);
       });
+
+      // Muispositie en 'speld zetten' voor de RD-coördinaat (kaarttools.js).
+      // Rechtsklik op desktop; lang drukken op een touchscherm. Android Chrome
+      // stuurt bij lang drukken zelf ook een contextmenu; dubbel zetten op
+      // hetzelfde punt is onschuldig.
+      this.map.on('mousemove', (e) => {
+        if (this.handlers.pointer) this.handlers.pointer(e.lngLat);
+      });
+      canvas.addEventListener('mouseleave', () => {
+        if (this.handlers.pointer) this.handlers.pointer(null);
+      });
+      this.map.on('contextmenu', (e) => {
+        e.preventDefault();
+        if (this.handlers.pin) this.handlers.pin(e.lngLat);
+      });
+      let pressTimer = null, pressStart = null;
+      const cancelPress = () => { clearTimeout(pressTimer); pressTimer = null; };
+      this.map.on('touchstart', (e) => {
+        cancelPress();
+        if (!e.points || e.points.length !== 1) return;
+        pressStart = e.point;
+        const lngLat = e.lngLat;
+        pressTimer = setTimeout(() => {
+          pressTimer = null;
+          if (this.handlers.pin) this.handlers.pin(lngLat);
+        }, 550);
+      });
+      this.map.on('touchmove', (e) => {
+        if (pressTimer && pressStart &&
+            (Math.abs(e.point.x - pressStart.x) > 8 || Math.abs(e.point.y - pressStart.y) > 8)) {
+          cancelPress();
+        }
+      });
+      this.map.on('touchend', cancelPress);
+      this.map.on('touchcancel', cancelPress);
+      this.map.on('movestart', (e) => { if (e.originalEvent && e.originalEvent.touches) cancelPress(); });
 
       // Klik op lege ruimte = deselect
       this.map.on('click', (e) => {
@@ -217,6 +262,34 @@
     setPonsPolygons(features) {
       if (!this._loaded) { this._pendingPons = features; return; }
       this.map.getSource('ponsen').setData({ type: 'FeatureCollection', features });
+    }
+
+    _fillOpacity() {
+      const f = 1 - FILL_DIM * this.baseOpacity;
+      const r = (x) => Math.round(x * f * 100) / 100;
+      return ['case',
+        ['boolean', ['feature-state', 'selected'], false], r(FILL_ACTIVE),
+        ['boolean', ['feature-state', 'hover'], false], r(FILL_ACTIVE),
+        r(FILL_BASE)
+      ];
+    }
+
+    // Gemeente-tooltip tijdelijk uit (bv. zolang de RD-popup open is).
+    suppressHover(on) {
+      this.hoverSuppressed = !!on;
+      if (on && this.handlers.leave) this.handlers.leave();
+    }
+
+    // Doorzichtigheid van de PDOK-achtergrondkaart, 0..1. Bij 0 gaat de laag
+    // uit, zodat er ook geen tegels meer worden opgehaald.
+    setBaseOpacity(v) {
+      this.baseOpacity = Math.max(0, Math.min(1, v));
+      if (!this._loaded) return;   // _onLoad past de bewaarde waarde toe
+      this.map.setPaintProperty('pdok-brt-base', 'raster-opacity', this.baseOpacity);
+      this.map.setLayoutProperty('pdok-brt-base', 'visibility', this.baseOpacity > 0 ? 'visible' : 'none');
+      if (this.map.getLayer('gemeenten-fill')) {
+        this.map.setPaintProperty('gemeenten-fill', 'fill-opacity', this._fillOpacity());
+      }
     }
 
     showPons(visible) { this.setAlwaysShowPons(visible); }
