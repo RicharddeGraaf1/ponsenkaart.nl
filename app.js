@@ -154,6 +154,7 @@
     const container = document.getElementById('map');
     const m = new PonsMap(container);
     state.map = m;
+    if (window.KaartTools) KaartTools.init(m);
     m.setStyleFn(styleFn);
     m.setFeatures(state.features);
 

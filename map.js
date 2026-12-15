@@ -42,6 +42,7 @@
       this._loaded = false;
       this._pendingFeatures = null;
       this._pendingPons = null;
+      this.baseOpacity = 1;
 
       this._initMap();
     }
@@ -59,7 +60,10 @@
               attribution: ATTRIBUTION
             }
           },
-          layers: [{ id: 'pdok-brt-base', type: 'raster', source: 'pdok-brt' }]
+          layers: [{
+            id: 'pdok-brt-base', type: 'raster', source: 'pdok-brt',
+            paint: { 'raster-opacity': this.baseOpacity }
+          }]
         },
         bounds: NL_BOUNDS,
         fitBoundsOptions: { padding: 20 },
@@ -74,6 +78,7 @@
 
     _onLoad() {
       this._loaded = true;
+      this.setBaseOpacity(this.baseOpacity);
 
       this.map.addSource('gemeenten', {
         type: 'geojson',
@@ -179,6 +184,42 @@
         if (this.handlers.click) this.handlers.click(name, e.originalEvent);
       });
 
+      // Muispositie en 'speld zetten' voor de RD-coördinaat (kaarttools.js).
+      // Rechtsklik op desktop; lang drukken op een touchscherm. Android Chrome
+      // stuurt bij lang drukken zelf ook een contextmenu; dubbel zetten op
+      // hetzelfde punt is onschuldig.
+      this.map.on('mousemove', (e) => {
+        if (this.handlers.pointer) this.handlers.pointer(e.lngLat);
+      });
+      canvas.addEventListener('mouseleave', () => {
+        if (this.handlers.pointer) this.handlers.pointer(null);
+      });
+      this.map.on('contextmenu', (e) => {
+        e.preventDefault();
+        if (this.handlers.pin) this.handlers.pin(e.lngLat);
+      });
+      let pressTimer = null, pressStart = null;
+      const cancelPress = () => { clearTimeout(pressTimer); pressTimer = null; };
+      this.map.on('touchstart', (e) => {
+        cancelPress();
+        if (!e.points || e.points.length !== 1) return;
+        pressStart = e.point;
+        const lngLat = e.lngLat;
+        pressTimer = setTimeout(() => {
+          pressTimer = null;
+          if (this.handlers.pin) this.handlers.pin(lngLat);
+        }, 550);
+      });
+      this.map.on('touchmove', (e) => {
+        if (pressTimer && pressStart &&
+            (Math.abs(e.point.x - pressStart.x) > 8 || Math.abs(e.point.y - pressStart.y) > 8)) {
+          cancelPress();
+        }
+      });
+      this.map.on('touchend', cancelPress);
+      this.map.on('touchcancel', cancelPress);
+      this.map.on('movestart', (e) => { if (e.originalEvent && e.originalEvent.touches) cancelPress(); });
+
       // Klik op lege ruimte = deselect
       this.map.on('click', (e) => {
         const hits = this.map.queryRenderedFeatures(e.point, { layers: ['gemeenten-fill'] });
@@ -217,6 +258,15 @@
     setPonsPolygons(features) {
       if (!this._loaded) { this._pendingPons = features; return; }
       this.map.getSource('ponsen').setData({ type: 'FeatureCollection', features });
+    }
+
+    // Doorzichtigheid van de PDOK-achtergrondkaart, 0..1. Bij 0 gaat de laag
+    // uit, zodat er ook geen tegels meer worden opgehaald.
+    setBaseOpacity(v) {
+      this.baseOpacity = Math.max(0, Math.min(1, v));
+      if (!this._loaded) return;   // _onLoad past de bewaarde waarde toe
+      this.map.setPaintProperty('pdok-brt-base', 'raster-opacity', this.baseOpacity);
+      this.map.setLayoutProperty('pdok-brt-base', 'visibility', this.baseOpacity > 0 ? 'visible' : 'none');
     }
 
     showPons(visible) { this.setAlwaysShowPons(visible); }
