@@ -3,8 +3,8 @@
 //
 // 1. Achtergrondkaart: klein lagen-icoon linksboven; een klik schuift een
 //    smalle balk uit waarmee de PDOK-achtergrond van 0 tot 100% gaat.
-//    Standaard 40%: de BRT-variant 'grijs' is op 100% vrij donker en drukt
-//    dan de gemeentekleuren weg. De stand wordt in localStorage onthouden.
+//    Standaard 40%. De gemeentevlakken dimmen mee (map.js), zodat je op 100%
+//    de kaart echt ziet. De stand wordt in localStorage onthouden.
 // 2. RD-coördinaat: linksonder het RD-coördinaat (EPSG:28992) onder de
 //    muis. Rechtsklik (lang drukken op touch) zet een speld met een kaartje
 //    en een knop Kopieer.

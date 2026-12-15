@@ -14,12 +14,19 @@
 (function () {
   'use strict';
 
-  // PDOK BRT-Achtergrondkaart (Kadaster, gratis WMTS). Variant 'grijs'
-  // houdt de basemap rustig zodat de choropleth visueel kan domineren.
-  // Andere varianten beschikbaar: standaard, pastel, water.
+  // PDOK BRT-Achtergrondkaart (Kadaster, gratis WMTS), variant 'standaard'
+  // (in kleur). Hoe sterk hij doorkomt regelt de achtergrondschuif in
+  // kaarttools.js. Andere varianten: grijs, pastel, water.
   const PDOK_TILES = [
-    'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png'
+    'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png'
   ];
+
+  // Dekking van de gemeentevlakken bij achtergrond = 0. Naarmate de
+  // achtergrond sterker wordt, dimmen de vlakken mee (zie _fillOpacity), anders
+  // dekt een vlak van 55-85% de kaart toch grotendeels af.
+  const FILL_BASE = 0.55;
+  const FILL_ACTIVE = 0.85;   // hover/geselecteerd
+  const FILL_DIM = 0.6;       // bij achtergrond 100% blijft 40% van de dekking over
 
   const ATTRIBUTION =
     'Kaartgegevens © <a href="https://www.pdok.nl/" target="_blank" rel="noopener">Kadaster / PDOK</a>';
@@ -98,11 +105,7 @@
         type: 'fill',
         paint: {
           'fill-color': ['coalesce', ['get', '_fillColor'], '#B8B2A8'],
-          'fill-opacity': ['case',
-            ['boolean', ['feature-state', 'selected'], false], 0.85,
-            ['boolean', ['feature-state', 'hover'], false], 0.85,
-            0.55
-          ]
+          'fill-opacity': this._fillOpacity()
         }
       });
 
@@ -261,6 +264,16 @@
       this.map.getSource('ponsen').setData({ type: 'FeatureCollection', features });
     }
 
+    _fillOpacity() {
+      const f = 1 - FILL_DIM * this.baseOpacity;
+      const r = (x) => Math.round(x * f * 100) / 100;
+      return ['case',
+        ['boolean', ['feature-state', 'selected'], false], r(FILL_ACTIVE),
+        ['boolean', ['feature-state', 'hover'], false], r(FILL_ACTIVE),
+        r(FILL_BASE)
+      ];
+    }
+
     // Gemeente-tooltip tijdelijk uit (bv. zolang de RD-popup open is).
     suppressHover(on) {
       this.hoverSuppressed = !!on;
@@ -274,6 +287,9 @@
       if (!this._loaded) return;   // _onLoad past de bewaarde waarde toe
       this.map.setPaintProperty('pdok-brt-base', 'raster-opacity', this.baseOpacity);
       this.map.setLayoutProperty('pdok-brt-base', 'visibility', this.baseOpacity > 0 ? 'visible' : 'none');
+      if (this.map.getLayer('gemeenten-fill')) {
+        this.map.setPaintProperty('gemeenten-fill', 'fill-opacity', this._fillOpacity());
+      }
     }
 
     showPons(visible) { this.setAlwaysShowPons(visible); }
