@@ -43,6 +43,7 @@
       this._pendingFeatures = null;
       this._pendingPons = null;
       this.baseOpacity = 1;
+      this.hoverSuppressed = false;   // true zolang de RD-popup open staat
 
       this._initMap();
     }
@@ -162,7 +163,7 @@
           this.hoverId = id;
           this.map.setFeatureState({ source: 'gemeenten', id }, { hover: true });
         }
-        if (this.handlers.hover) {
+        if (this.handlers.hover && !this.hoverSuppressed) {
           const feature = this.byIdMap.get(id);
           if (feature) this.handlers.hover(feature, e.originalEvent);
         }
@@ -258,6 +259,12 @@
     setPonsPolygons(features) {
       if (!this._loaded) { this._pendingPons = features; return; }
       this.map.getSource('ponsen').setData({ type: 'FeatureCollection', features });
+    }
+
+    // Gemeente-tooltip tijdelijk uit (bv. zolang de RD-popup open is).
+    suppressHover(on) {
+      this.hoverSuppressed = !!on;
+      if (on && this.handlers.leave) this.handlers.leave();
     }
 
     // Doorzichtigheid van de PDOK-achtergrondkaart, 0..1. Bij 0 gaat de laag

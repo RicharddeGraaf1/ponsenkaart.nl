@@ -165,7 +165,10 @@
       maxWidth: '260px',
       className: 'rd-popup'
     });
-    popup.on('close', () => speld.remove());
+    popup.on('close', () => {
+      speld.remove();
+      ponsMap.suppressHover(false);
+    });
 
     ponsMap.on('pin', (lngLat) => {
       const [x, y] = wgs84NaarRd(lngLat.lat, lngLat.lng);
@@ -204,6 +207,8 @@
       // 'close' haalt de speld weg.
       popup.setLngLat(lngLat).setDOMContent(el).addTo(map);
       speld.setLngLat(lngLat).addTo(map);
+      // De gemeente-tooltip zou anders over het kaartje heen blijven staan.
+      ponsMap.suppressHover(true);
       kopieer.focus({ preventScroll: true });
     });
   }
