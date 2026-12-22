@@ -2,8 +2,8 @@
 
 Statische civic-tech viewer over de pons-transitie. Frontend op **Cloudflare
 Pages** (project `ponsenkaart`, **direct upload — géén git-integratie**, dus
-`git push` deployt niets). Backend = OCD-API op Railway via de `/api`-proxy in
-`functions/`.
+`git push` deployt niets). Backend = OCD-API (https://ocd.elconteo.nl) via de
+`/api`-proxy in `functions/`.
 
 ## Deploy — ALTIJD via `./deploy.sh`, NOOIT `wrangler pages deploy .`
 
