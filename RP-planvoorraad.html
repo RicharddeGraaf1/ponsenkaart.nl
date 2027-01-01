@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="rp-planvoorraad.css">
+<link rel="stylesheet" href="rp-planvoorraad.css?v=2027-01-01">
 </head>
 <body class="rp">
 
@@ -58,12 +58,12 @@
     <div class="kpi-label">Sinds start verdwenen</div>
     <div class="kpi-value"><span id="kpiVerdwenen">0</span></div>
     <div class="kpi-foot">
-      <span class="kpi-foot-note">cumulatief echt weggehaald</span>
+      <span class="kpi-foot-note">uit de landelijke plannenlijst</span>
     </div>
   </div>
 
   <div class="kpi">
-    <div class="kpi-label">Gemeenten met leeg manifest</div>
+    <div class="kpi-label">Gemeenten zonder plannen in de lijst</div>
     <div class="kpi-value"><span id="kpiLeeg">0</span><span class="kpi-unit">/ 342</span></div>
     <div class="kpi-foot">
       <div class="bar"><div class="bar-fill bar-fill-green" id="kpiLeegBar"></div></div>
@@ -109,7 +109,7 @@
     : '/api';
   window.OCD_API_KEY = '';
 </script>
-<script src="rp-data.js"></script>
-<script src="rp-app.js"></script>
+<script src="rp-data.js?v=2027-01-01"></script>
+<script src="rp-app.js?v=2027-01-01"></script>
 </body>
 </html>
