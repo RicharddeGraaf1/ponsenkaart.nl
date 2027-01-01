@@ -24,7 +24,7 @@
 
   // Visuele identiteit van de classificaties (v1: 2 klassen).
   const CLASS = {
-    WEG:      { key: 'WEG',      label: 'Weggehaald', kort: 'Weggehaald', kleur: 'green', glyph: '✓' },
+    WEG:      { key: 'WEG',      label: 'Verdwenen',  kort: 'Verdwenen',  kleur: 'yellow', glyph: '–' },
     AANWEZIG: { key: 'AANWEZIG', label: 'Aanwezig',   kort: 'Aanwezig',   kleur: 'gray',  glyph: '●' },
   };
 

@@ -109,7 +109,7 @@
   function planDatesHtml(p) {
     const start = p.startDatum ? fmtDate(p.startDatum) : '—';
     const eind = (p.classificatie === 'WEG')
-      ? `<span class="pd-label">Weggehaald</span><span class="pd-val weg">${p.wegDatum ? fmtDate(p.wegDatum) : '—'}</span>`
+      ? `<span class="pd-label">Verdwenen</span><span class="pd-val weg">${p.wegDatum ? fmtDate(p.wegDatum) : '—'}</span>`
       : `<span class="pd-label">Status</span><span class="pd-val nu">nog in voorraad</span>`;
     return `<div class="plan-dates">
       <div class="pd-row"><span class="pd-label">In voorraad sinds</span><span class="pd-val">${start}</span></div>
@@ -142,6 +142,10 @@
     return c;
   }
 
+  // Een verwijderdatum in de landelijke plannenlijst zegt niet waarom een plan weg is.
+  const UITLEG_VERDWENEN = `Dat betekent niet altijd dat het plan is geponst. Het kan ook zijn vervangen
+    door een later plan, zijn ingetrokken, of per ongeluk zijn weggehaald.`;
+
   function renderDetail() {
     const g = state.selected;
     if (!g) return;
@@ -160,7 +164,7 @@
       </div>
       <div class="detail-stats">
         <div class="dstat"><div class="v">${g.plansNu}</div><div class="l">In voorraad</div></div>
-        <div class="dstat"><div class="v green">${g.verdwenen}</div><div class="l">Weggehaald</div></div>
+        <div class="dstat"><div class="v yellow">${g.verdwenen}</div><div class="l">Verdwenen</div></div>
         <div class="dstat"><div class="v">${Math.round(g.pctAf * 100)}%</div><div class="l">Voorraad afgenomen</div></div>
       </div>`;
     col.appendChild(head);
@@ -168,13 +172,13 @@
     if (g.leeg) {
       const done = el('div', 'empty-done');
       done.innerHTML = `
-        <div class="ico">✓</div>
-        <h3>Manifest is leeg — ${g.naam} is klaar</h3>
-        <p>Alle bestemmingsplannen zijn uit het IMRO-manifest verdwenen en niet teruggekeerd.
-           Het omgevingsplan heeft de planvoorraad volledig overgenomen. Dit is de gewenste eindtoestand.</p>
-        <div class="meta">${g.verdwenen} plannen weggehaald</div>`;
+        <div class="ico">–</div>
+        <h3>Geen bestemmingsplannen meer in de landelijke plannenlijst</h3>
+        <p>Alle bestemmingsplannen van ${g.naam} zijn uit de lijst verdwenen. ${UITLEG_VERDWENEN}
+           Op de <a href="/">kaart</a> zie je waar de gemeente heeft geponst.</p>
+        <div class="meta">${g.verdwenen} plannen verdwenen</div>`;
       col.appendChild(done);
-      const histH = el('div', 'ov-section-h', 'Historie (weggehaalde plannen)');
+      const histH = el('div', 'ov-section-h', 'Historie (verdwenen plannen)');
       histH.style.padding = '0 22px';
       histH.style.margin = '8px 22px 12px';
       col.appendChild(histH);
@@ -293,9 +297,10 @@
       ? `${fmtDate(SNAPSHOTS[0])} – ${fmtDate(SNAPSHOTS[N - 1])}` : '';
     f.innerHTML = `
       <div class="legenda">
-        <span class="lg green"><span class="chip-dot"></span>Weggehaald = gewenste eindtoestand</span>
-        <span class="lg gray"><span class="chip-dot"></span>Aanwezig = nog niet weg</span>
+        <span class="lg yellow"><span class="chip-dot"></span>Verdwenen uit de landelijke plannenlijst</span>
+        <span class="lg gray"><span class="chip-dot"></span>Aanwezig = staat nog in de lijst</span>
       </div>
+      <div>${UITLEG_VERDWENEN}</div>
       <div>Bron: IMRO-manifest via ruimtelijkeplannen.nl · ${N} snapshots · ${range}</div>`;
     return f;
   }
@@ -309,18 +314,18 @@
     let diffHtml;
     if (p.classificatie === 'WEG') {
       diffHtml = `
-        <div class="ov-section-h">Weggehaald</div>
+        <div class="ov-section-h">Verdwenen uit de landelijke plannenlijst</div>
         <div class="weg-callout">
-          <span class="wc-ico">✓</span>
+          <span class="wc-ico">–</span>
           <div>
             <div class="wc-date">${p.wegDatum ? fmtDate(p.wegDatum) : '—'}</div>
-            <div class="wc-sub">Verdwenen uit het IMRO-manifest en niet teruggekeerd. Dit is de gewenste eindtoestand.</div>
+            <div class="wc-sub">${UITLEG_VERDWENEN}</div>
           </div>
         </div>`;
     } else {
       diffHtml = `
-        <div class="diff-note"><b>Status:</b> aanwezig in het manifest op de huidige peildatum
-        (${fmtDate(SNAPSHOTS[N - 1])}). Nog niet weggehaald.</div>`;
+        <div class="diff-note"><b>Status:</b> aanwezig in de landelijke plannenlijst op de huidige peildatum
+        (${fmtDate(SNAPSHOTS[N - 1])}).</div>`;
     }
 
     body.innerHTML = `
@@ -339,7 +344,7 @@
           <div class="ov-kv"><div class="k">Planstatus</div><div class="v sans">${p.planstatus || '—'}</div></div>
           <div class="ov-kv"><div class="k">Bronhouder</div><div class="v sans">${g.bronhouder || '—'}</div></div>
           <div class="ov-kv"><div class="k">In voorraad sinds</div><div class="v">${p.startDatum ? fmtDate(p.startDatum) : '—'}</div></div>
-          <div class="ov-kv"><div class="k">${p.classificatie === 'WEG' ? 'Weggehaald op' : 'Status'}</div><div class="v ${p.classificatie === 'WEG' ? '' : 'sans'}">${p.classificatie === 'WEG' ? (p.wegDatum ? fmtDate(p.wegDatum) : '—') : 'nog in voorraad'}</div></div>
+          <div class="ov-kv"><div class="k">${p.classificatie === 'WEG' ? 'Verdwenen op' : 'Status'}</div><div class="v ${p.classificatie === 'WEG' ? '' : 'sans'}">${p.classificatie === 'WEG' ? (p.wegDatum ? fmtDate(p.wegDatum) : '—') : 'nog in voorraad'}</div></div>
         </div>
 
         ${diffHtml}
