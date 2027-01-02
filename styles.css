@@ -1058,3 +1058,58 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 640px) {
   .rd-hint, .rd-sep { display: none; }
 }
+
+/* ---------- Bovenbalk op telefoon en tablet ---------- */
+
+/* Kaart-view: datum en zoekveld delen de rechterkolom en schoven over het menu */
+@media (max-width: 1180px) {
+  .brand-tag { display: none; }
+  body:not(.rp) .topbar {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 16px;
+  }
+  body:not(.rp) .search-results { left: auto; width: 320px; max-width: calc(100vw - 24px); }
+}
+
+/* Twee rijen: logo en zoekveld boven, menu (en datum) eronder */
+@media (max-width: 1000px) {
+  :root { --h-top: 104px; }
+  /* De kaart-view kreeg zijn breedte van de te brede balk; houd die vast */
+  body { grid-template-columns: minmax(877px, 1fr); }
+
+  body .topbar,
+  body:not(.rp) .topbar {
+    grid-template: 44px 44px / auto minmax(0, 1fr);
+    align-content: center;
+    gap: 4px 16px;
+    max-width: 100vw;
+  }
+  .topbar-right { display: contents; }
+  .topbar .search { grid-area: 1 / 2; }
+  .topbar .viewnav { grid-area: 2 / 1 / auto / -1; justify-self: start; padding: 0; }
+  .topbar .data-meta { grid-area: 2 / 2; justify-self: end; }
+
+  /* Tikdoel van 44px; het zwarte vlak houdt zijn eigen maat */
+  body .topbar .viewnav a {
+    line-height: 16px;
+    border: solid transparent;
+    border-width: 8px 0;
+    border-radius: 4px / 12px;
+    background-clip: padding-box;
+  }
+  /* 16px: anders zoomt iOS in zodra je het veld aantikt */
+  .topbar .search input { height: 44px; font-size: 16px; }
+  .topbar .search input::placeholder { font-size: 13px; }
+  .topbar .search-results { left: auto; width: 320px; max-width: calc(100vw - 24px); }
+  .topbar .search-result { min-height: 44px; }
+}
+
+@media (max-width: 640px) {
+  body .topbar,
+  body:not(.rp) .topbar { padding: 0 12px; column-gap: 12px; }
+  .topbar .data-meta { display: none; }
+  .topbar .search input { padding: 0 8px 0 34px; }
+  .brand-info { position: static; }
+  .brand-info-text { left: 12px; top: 52px; }
+  .brand-info-text::before { display: none; }
+}
