@@ -316,7 +316,7 @@ body.rp .kpis { grid-template-columns: repeat(3, 1fr); }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .plan-ids {
-  display: flex; align-items: center; gap: 10px; margin-top: 4px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 4px;
   font-family: var(--mono); font-size: 11px; color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
 }
