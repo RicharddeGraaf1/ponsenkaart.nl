@@ -1,9 +1,13 @@
 # ponsenkaart.nl — projectconventies
 
 Statische civic-tech viewer over de pons-transitie. Frontend op **Cloudflare
-Pages** (project `ponsenkaart`, **direct upload — géén git-integratie**, dus
-`git push` deployt niets). Backend = OCD-API (https://ocd.elconteo.nl) via de
-`/api`-proxy in `functions/`.
+Pages** (project `ponsenkaart`, **direct upload — géén git-integratie**): een push
+of merge werkt https://ponsenkaart.nl niet bij. Backend = OCD-API
+(https://ocd.elconteo.nl) via de `/api`-proxy in `functions/`.
+
+Er is ook een tweede Pages-project, `ponsenkaart-nl`, dat wél aan deze repo hangt.
+Elke push naar een tak zet daar vanzelf een **openbaar** voorbeeld neer, en `main`
+komt op `ponsenkaart-nl.pages.dev`. Dat is niet de live site (gemeten 2027-01-02).
 
 ## Deploy — ALTIJD via `./deploy.sh`, NOOIT `wrangler pages deploy .`
 
