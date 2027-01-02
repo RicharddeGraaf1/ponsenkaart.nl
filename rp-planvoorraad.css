@@ -331,6 +331,13 @@ body.rp .kpis { grid-template-columns: repeat(3, 1fr); }
 }
 .tag.proc { background: var(--yellow-soft); color: #8a6800; border-color: rgba(212,160,23,0.28); }
 
+/* waarschijnlijke reden waarom een plan verdween */
+.plan-reden { font-size: 12px; color: #6f5400; margin-top: 7px; line-height: 1.45; }
+.plan-reden .pr-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ink-faint); font-weight: 600; margin-right: 4px;
+}
+
 /* planstatus-chip — duidelijk zichtbaar */
 .pstatus {
   display: inline-flex; align-items: center; gap: 6px;
@@ -536,6 +543,11 @@ body.rp .kpis { grid-template-columns: repeat(3, 1fr); }
 }
 .weg-callout .wc-sub {
   font-size: 12px; color: var(--ink-muted); margin-top: 3px; line-height: 1.5;
+}
+
+.weg-callout .wc-reden { font-size: 14px; font-weight: 600; color: var(--ink-strong); margin-top: 6px; }
+.weg-callout .wc-zin {
+  font-size: 13px; color: var(--ink); margin-top: 3px; line-height: 1.55; overflow-wrap: anywhere;
 }
 
 /* diff-blok */

@@ -34,6 +34,9 @@
   };
 
   const $ = (s, r = document) => r.querySelector(s);
+  // Tekst uit de bron (titels, namen) is geen HTML.
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const el = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -145,6 +148,10 @@
   // Een verwijderdatum in de landelijke plannenlijst zegt niet waarom een plan weg is.
   const UITLEG_VERDWENEN = `Dat betekent niet altijd dat het plan is geponst. Het kan ook zijn vervangen
     door een later plan, zijn ingetrokken, of per ongeluk zijn weggehaald.`;
+
+  // De reden uit de API is een aanwijzing, geen bewijs. Zonder reden blijft de algemene uitleg staan.
+  const ZONDER_VERKLARING = ['onbekend', 'geen_plangrens'];
+  const redenVan = (p) => (p.classificatie === 'WEG' && p.reden && p.reden.kort && p.reden.zin) ? p.reden : null;
 
   function renderDetail() {
     const g = state.selected;
@@ -269,15 +276,16 @@
           <span class="badge ${c.kleur}"><span class="bg">${c.glyph}</span>${c.kort}</span>
         </div>
         <div class="plan-mid">
-          <div class="plan-titel" title="${p.titel || ''}">${p.titel || '—'}</div>
+          <div class="plan-titel" title="${esc(p.titel)}">${esc(p.titel) || '—'}</div>
           <div class="plan-ids">
-            <span class="imro">${p.id}</span>
-            <span>${p.dossier || ''}</span>
+            <span class="imro">${esc(p.id)}</span>
+            <span>${esc(p.dossier)}</span>
           </div>
           <div class="plan-tags">
-            <span class="pstatus ${psKleur(p.planstatus)}"><span class="d"></span>${p.planstatus || '—'}</span>
+            <span class="pstatus ${psKleur(p.planstatus)}"><span class="d"></span>${esc(p.planstatus) || '—'}</span>
             ${procTag}
           </div>
+          ${redenVan(p) ? `<div class="plan-reden"><span class="pr-label">Reden</span> ${esc(p.reden.kort)}</div>` : ''}
         </div>
         ${planDatesHtml(p)}`;
       row.addEventListener('click', () => openOverlay(g, p));
@@ -313,15 +321,20 @@
 
     let diffHtml;
     if (p.classificatie === 'WEG') {
+      const reden = redenVan(p);
       diffHtml = `
         <div class="ov-section-h">Verdwenen uit de landelijke plannenlijst</div>
         <div class="weg-callout">
           <span class="wc-ico">–</span>
           <div>
             <div class="wc-date">${p.wegDatum ? fmtDate(p.wegDatum) : '—'}</div>
-            <div class="wc-sub">${UITLEG_VERDWENEN}</div>
+            ${reden ? `<div class="wc-reden">${esc(reden.kort)}</div><div class="wc-zin">${esc(reden.zin)}</div>`
+                    : `<div class="wc-sub">${UITLEG_VERDWENEN}</div>`}
           </div>
-        </div>`;
+        </div>
+        ${reden ? `<div class="diff-note">De lijst zelf noemt geen reden.${
+          ZONDER_VERKLARING.includes(reden.code) ? '' : ' Dit is afgeleid uit andere gegevens: een aanwijzing, geen bewijs.'}${
+          reden.peildatum ? ` Gezocht met de plannenlijst van ${fmtDate(reden.peildatum)}.` : ''}</div>` : ''}`;
     } else {
       diffHtml = `
         <div class="diff-note"><b>Status:</b> aanwezig in de landelijke plannenlijst op de huidige peildatum
@@ -331,18 +344,18 @@
     body.innerHTML = `
       <div class="ov-head">
         <div>
-          <h3 class="ov-titel">${p.titel || '—'}</h3>
-          <div class="ov-sub">${g.naam} · ${g.bronhouder || '—'}</div>
+          <h3 class="ov-titel">${esc(p.titel) || '—'}</h3>
+          <div class="ov-sub">${esc(g.naam)} · ${esc(g.bronhouder) || '—'}</div>
         </div>
         <button class="ov-close" id="ovClose" aria-label="Sluiten">✕</button>
       </div>
       <div class="ov-body">
         <div style="margin-bottom:16px"><span class="badge ${c.kleur}"><span class="bg">${c.glyph}</span>${c.label}</span></div>
         <div class="ov-grid">
-          <div class="ov-kv"><div class="k">Identificatie</div><div class="v">${p.id}</div></div>
-          <div class="ov-kv"><div class="k">Dossiernummer</div><div class="v">${p.dossier || '—'}</div></div>
-          <div class="ov-kv"><div class="k">Planstatus</div><div class="v sans">${p.planstatus || '—'}</div></div>
-          <div class="ov-kv"><div class="k">Bronhouder</div><div class="v sans">${g.bronhouder || '—'}</div></div>
+          <div class="ov-kv"><div class="k">Identificatie</div><div class="v">${esc(p.id)}</div></div>
+          <div class="ov-kv"><div class="k">Dossiernummer</div><div class="v">${esc(p.dossier) || '—'}</div></div>
+          <div class="ov-kv"><div class="k">Planstatus</div><div class="v sans">${esc(p.planstatus) || '—'}</div></div>
+          <div class="ov-kv"><div class="k">Bronhouder</div><div class="v sans">${esc(g.bronhouder) || '—'}</div></div>
           <div class="ov-kv"><div class="k">In voorraad sinds</div><div class="v">${p.startDatum ? fmtDate(p.startDatum) : '—'}</div></div>
           <div class="ov-kv"><div class="k">${p.classificatie === 'WEG' ? 'Verdwenen op' : 'Status'}</div><div class="v ${p.classificatie === 'WEG' ? '' : 'sans'}">${p.classificatie === 'WEG' ? (p.wegDatum ? fmtDate(p.wegDatum) : '—') : 'nog in voorraad'}</div></div>
         </div>
