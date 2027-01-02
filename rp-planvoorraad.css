@@ -613,3 +613,7 @@ body.rp .kpis { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 1100px) {
   .kpi-value { font-size: 40px; }
 }
+/* Filters breken af als ze niet op één regel passen */
+@media (max-width: 640px) {
+  .fb-group { flex-wrap: wrap; }
+}
