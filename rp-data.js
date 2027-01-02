@@ -87,6 +87,7 @@
       wegIdx: p.weg_idx,
       wegDatum: p.weg_datum,
       startDatum: p.start_datum,
+      reden: p.reden || null,   // { kort, zin, peildatum, … }; ontbreekt als de API hem niet heeft
     }));
     // Synchroniseer aggregaten met de detail-respons.
     g.plansNu = d.plans_nu;
